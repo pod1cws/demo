@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Container Finder</title>
+    <style>
+        /* Basic Styles for Demonstration */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .container {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin: 15px 0;
+            background-color: #fff;
+        }
+
+        .section {
+            background-color: #e9ecef;
+            border: 1px solid #ddd;
+            padding: 10px;
+        }
+
+        .header {
+            background-color: #007bff;
+            color: white;
+            padding: 10px;
+        }
+
+        .special-section {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .special-container {
+            border: 2px dashed #28a745;
+        }
+
+        .stock-link {
+            color: #17a2b8;
+        }
+
+        .box {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #fff;
+        }
+
+        .box h2 {
+            color: #007bff;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Main Page Header</h1>
+    <div class="container">
+        <h2>Container Section 1</h2>
+        <p>This is a regular container.</p>
+    </div>
+
+    <section class="section">
+        <h3>Section 1</h3>
+        <p>This is a section with class "section".</p>
+        <div class="header">
+            <h4>Subsection Header</h4>
+            <p>Details about this section.</p>
+        </div>
+    </section>
+
+    <article class="article">
+        <h5>Article Header</h5>
+        <p>This is an article tag.</p>
+        <a href="/stock/12345" class="stock-link">Stock Information</a>
+    </article>
+
+    <div class="special-container">
+        <h6>Special Container</h6>
+        <p>This container has a special style.</p>
+        <div class="special-section">
+            <h2>Special Section</h2>
+            <p>This section is within the special container.</p>
+        </div>
+    </div>
+
+    <button id="getContainersBtn">Find Containers for Headers</button>
+
+    <script>
+        // Function to match header text
+        function headerMatchesPattern(headerText) {
+            // Simple example: Match headers containing 'Header' or 'Section'
+            return headerText.includes("Header") || headerText.includes("Section");
+        }
+
+        // Function to find the container for the header
+        function findContainerForHeader(headerEl) {
+            if (!headerEl) return null;
+            var parent = headerEl.closest("div, section, article, table, [class*='container'], [class*='section']");
+            while (parent && parent !== document.body) {
+                if (parent.querySelector("table, a[href*='/stock/']")) return parent;
+                if (parent.parentElement && parent.parentElement.closest) {
+                    parent = parent.parentElement.closest("div, section, article, table, [class*='container']");
+                } else {
+                    parent = null;
+                }
+            }
+            return null;
+        }
+
+        // Function to get allowed containers
+        function getAllowedContainers() {
+            var nodeList = document.querySelectorAll("h1,h2,h3,h4,h5,h6,[class*='header'],[class*='title'],div,span");
+            var headers = [];
+            for (var i = 0; i < nodeList.length; i++) {
+                try {
+                    if (headerMatchesPattern(nodeList[i].innerText)) headers.push(nodeList[i]);
+                } catch (e) {}
+            }
+            var containers = [];
+            for (i = 0; i < headers.length; i++) {
+                var c = findContainerForHeader(headers[i]);
+                if (c && containers.indexOf(c) === -1) containers.push(c);
+            }
+            return containers;
+        }
+
+        // Button click event
+        document.getElementById('getContainersBtn').addEventListener('click', function() {
+            var containers = getAllowedContainers();
+            console.log('Found Containers: ', containers);
+            alert('Found ' + containers.length + ' container(s) for headers.');
+        });
+    </script>
+</body>
+
+</html>
+
